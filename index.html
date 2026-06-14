@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI for Teachers — Hands-On Learning</title>
+<style>
+/* ── RESET & BASE ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #F0F4F8;
+  color: #1A202C;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* ── LAYOUT ── */
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* ── TOPBAR ── */
+.topbar {
+  background: #1E3A8A;
+  color: white;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+}
+.topbar-title { font-size: 16px; font-weight: 800; }
+.topbar-sub { font-size: 12px; opacity: 0.7; }
+.topbar-progress { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.prog-label { font-size: 12px; opacity: 0.8; white-space: nowrap; }
+.prog-bar { width: 120px; height: 6px; background: rgba(255,255,255,0.25); border-radius: 99px; }
+.prog-fill { height: 100%; background: #60A5FA; border-radius: 99px; transition: width 0.4s ease; }
+
+/* ── MODULE NAV ── */
+.module-nav {
+  background: white;
+  border-bottom: 1px solid #E2E8F0;
+  padding: 0 16px;
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.module-nav::-webkit-scrollbar { display: none; }
+.nav-btn {
+  flex-shrink: 0;
+  padding: 14px 16px 12px;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748B;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-btn:hover { color: #1E3A8A; background: #F8FAFC; }
+.nav-btn.active { color: #1E3A8A; border-bottom-color: #1E3A8A; }
+.nav-btn.done { color: #16A34A; }
+.nav-btn .dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #CBD5E1;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.nav-btn.active .dot { background: #1E3A8A; }
+.nav-btn.done .dot { background: #16A34A; }
+
+/* ── CONTENT ── */
+.content { flex: 1; padding: 28px 16px 60px; max-width: 720px; margin: 0 auto; width: 100%; }
+.module-page { display: none; }
+.module-page.active { display: block; }
+
+/* ── MODULE HEADER ── */
+.mod-header {
+  margin-bottom: 24px;
+}
+.mod-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  color: #3B82F6;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  margin-bottom: 6px;
+}
+.mod-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: #0F172A;
+  line-height: 1.25;
+  margin-bottom: 8px;
+}
+.mod-desc {
+  font-size: 14px;
+  color: #64748B;
+  line-height: 1.65;
+}
+.mod-divider {
+  height: 3px;
+  background: linear-gradient(90deg, #1E3A8A, #3B82F6, transparent);
+  border-radius: 99px;
+  margin-top: 16px;
+}
+
+/* ── CARDS ── */
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin-bottom: 16px;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.card-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.card-label.blue { color: #2563EB; }
+.card-label.green { color: #16A34A; }
+.card-label.orange { color: #EA580C; }
+.card-label.purple { color: #7C3AED; }
+.card-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; color: #0F172A; }
+
+/* ── BULLET LIST ── */
+.blist { list-style: none; }
+.blist li {
+  padding: 9px 0 9px 22px;
+  position: relative;
+  font-size: 14px;
+  border-bottom: 1px solid #F1F5F9;
+  line-height: 1.55;
+}
+.blist li:last-child { border-bottom: none; }
+.blist li::before {
+  content: '›';
+  position: absolute;
+  left: 0;
+  color: #3B82F6;
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+/* ── CALLOUT BOXES ── */
+.callout {
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin: 12px 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.callout-blue { background: #EFF6FF; border-left: 4px solid #3B82F6; }
+.callout-green { background: #F0FDF4; border-left: 4px solid #22C55E; }
+.callout-orange { background: #FFF7ED; border-left: 4px solid #F97316; }
+.callout-red { background: #FEF2F2; border-left: 4px solid #EF4444; }
+.callout-purple { background: #F5F3FF; border-left: 4px solid #8B5CF6; }
+
+/* ── PROMPT DISPLAY ── */
+.prompt-display {
+  background: #0F172A;
+  color: #E2E8F0;
+  border-radius: 10px;
+  padding: 18px 20px;
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  line-height: 1.75;
+  position: relative;
+  margin: 10px 0;
+}
+.prompt-display .p-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: #64748B;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+  font-family: -apple-system, sans-serif;
+}
+.copy-btn {
+  position: absolute;
+  top: 12px; right: 12px;
+  background: rgba(255,255,255,0.08);
+  color: #94A3B8;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.copy-btn:hover { background: rgba(255,255,255,0.15); color: white; }
+
+/* ── STEPS ── */
+.step-list { display: flex; flex-direction: column; gap: 14px; }
+.step-item { display: flex; gap: 14px; align-items: flex-start; }
+.step-n {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: #1E3A8A;
+  color: white;
+  font-size: 13px;
+  font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.step-body h4 { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+.step-body p { font-size: 13px; color: #64748B; line-height: 1.5; }
+
+/* ── INTERACTIVE ZONES ── */
+.try-zone {
+  background: #F8FAFC;
+  border: 2px dashed #CBD5E1;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 16px 0;
+}
+.try-zone-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #EA580C;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ── INPUTS ── */
+textarea, input[type="text"] {
+  width: 100%;
+  padding: 11px 14px;
+  border: 2px solid #E2E8F0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  background: white;
+  color: #0F172A;
+  resize: vertical;
+  transition: border-color 0.2s;
+  line-height: 1.55;
+}
+textarea:focus, input[type="text"]:focus {
+  outline: none;
+  border-color: #3B82F6;
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+}
+.input-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #374151;
+  margin-bottom: 5px;
+  display: block;
+}
+.input-hint {
+  font-size: 12px;
+  color: #94A3B8;
+  margin-top: 4px;
+}
+.field-group { margin-bottom: 14px; }
+
+/* ── PROMPT BUILDER ── */
+.builder-preview {
+  background: #0F172A;
+  color: #93C5FD;
+  border-radius: 10px;
+  padding: 16px 18px;
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  line-height: 1.75;
+  min-height: 80px;
+  margin-top: 16px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  position: relative;
+}
+.builder-preview .p-label {
+  font-family: -apple-system, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+.highlight-part { color: #FCD34D; }
+.builder-preview .copy-btn { top: 10px; right: 10px; }
+
+/* ── CHAIN BUILDER ── */
+.chain-step {
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.chain-step-header {
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.chain-step-header.s1 { background: #EFF6FF; color: #1D4ED8; }
+.chain-step-header.s2 { background: #F0FDF4; color: #15803D; }
+.chain-step-header.s3 { background: #FFF7ED; color: #C2410C; }
+.chain-step-header.s4 { background: #F5F3FF; color: #6D28D9; }
+.chain-step-body { padding: 14px 16px; }
+.chain-arrow { text-align: center; color: #94A3B8; font-size: 22px; margin: 2px 0; }
+
+/* ── WORKFLOW STEPS (collapsible) ── */
+.wf-step {
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.wf-head {
+  padding: 13px 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 700;
+  user-select: none;
+  transition: filter 0.15s;
+}
+.wf-head:hover { filter: brightness(0.97); }
+.wf-head.c1 { background: #EFF6FF; color: #1E40AF; }
+.wf-head.c2 { background: #F0FDF4; color: #166534; }
+.wf-head.c3 { background: #FFF7ED; color: #9A3412; }
+.wf-head.c4 { background: #F5F3FF; color: #5B21B6; }
+.wf-body { padding: 16px 18px; border-top: 1px solid #E2E8F0; display: none; }
+.wf-body.open { display: block; }
+.wf-arrow { font-size: 13px; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 11px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+.btn-primary { background: #1E3A8A; color: white; border-color: #1E3A8A; }
+.btn-primary:hover { background: #1e40af; border-color: #1e40af; }
+.btn-outline { background: white; color: #374151; border-color: #D1D5DB; }
+.btn-outline:hover { border-color: #1E3A8A; color: #1E3A8A; }
+.btn-green { background: #15803D; color: white; border-color: #15803D; }
+.btn-green:hover { background: #166534; }
+.btn-sm { padding: 7px 14px; font-size: 12px; }
+.nav-btns { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; gap: 12px; flex-wrap: wrap; }
+
+/* ── FEEDBACK PILL ── */
+.feedback-msg {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 10px;
+  display: none;
+  line-height: 1.5;
+}
+.feedback-msg.show { display: block; }
+.feedback-msg.ok { background: #F0FDF4; color: #15803D; border: 1px solid #86EFAC; }
+.feedback-msg.warn { background: #FFFBEB; color: #92400E; border: 1px solid #FCD34D; }
+
+/* ── QUIZ ── */
+.quiz-container { }
+.q-block {
+  background: white;
+  border-radius: 12px;
+  padding: 22px;
+  margin-bottom: 14px;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.q-meta {
+  font-size: 11px;
+  font-weight: 700;
+  color: #3B82F6;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+.q-text {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0F172A;
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+.q-options { display: flex; flex-direction: column; gap: 8px; }
+.q-opt {
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 2px solid #E2E8F0;
+  background: #FAFAFA;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  color: #374151;
+  line-height: 1.45;
+}
+.q-opt:not([disabled]):hover { border-color: #3B82F6; background: #EFF6FF; color: #1D4ED8; }
+.q-opt.correct { border-color: #22C55E; background: #F0FDF4; color: #15803D; font-weight: 700; cursor: default; }
+.q-opt.wrong { border-color: #EF4444; background: #FEF2F2; color: #DC2626; cursor: default; }
+.q-opt[disabled]:not(.correct):not(.wrong) { opacity: 0.45; cursor: not-allowed; }
+.q-feedback {
+  margin-top: 12px;
+  padding: 11px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  display: none;
+}
+.q-feedback.show { display: block; }
+.q-feedback.ok { background: #F0FDF4; color: #15803D; }
+.q-feedback.bad { background: #FEF2F2; color: #DC2626; }
+
+/* Short answer quiz */
+.q-short textarea {
+  margin-bottom: 8px;
+}
+.q-short .reveal-btn {
+  font-size: 13px;
+  font-weight: 600;
+  color: #3B82F6;
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  border-radius: 6px;
+  padding: 7px 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.q-short .reveal-btn:hover { background: #DBEAFE; }
+.q-short .model-answer {
+  margin-top: 10px;
+  padding: 12px 14px;
+  background: #F8FAFC;
+  border-radius: 8px;
+  border: 1px solid #E2E8F0;
+  font-size: 13px;
+  color: #374151;
+  line-height: 1.6;
+  display: none;
+}
+.q-short .model-answer.show { display: block; }
+
+/* ── SCORE CARD ── */
+.score-card {
+  background: linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 100%);
+  color: white;
+  border-radius: 14px;
+  padding: 32px 24px;
+  text-align: center;
+  display: none;
+  margin-top: 20px;
+}
+.score-card.show { display: block; }
+.score-big { font-size: 56px; font-weight: 900; line-height: 1; }
+.score-out { font-size: 14px; opacity: 0.75; margin-top: 4px; }
+.score-msg { font-size: 18px; font-weight: 800; margin-top: 16px; }
+.score-sub { font-size: 13px; opacity: 0.85; margin-top: 8px; line-height: 1.6; }
+.score-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+.score-actions .btn { background: rgba(255,255,255,0.15); color: white; border-color: rgba(255,255,255,0.3); }
+.score-actions .btn:hover { background: rgba(255,255,255,0.25); }
+.score-actions .btn-white { background: white; color: #1E3A8A; border-color: white; }
+.score-actions .btn-white:hover { background: #EFF6FF; }
+
+/* ── HABIT CARD ── */
+.habit-card {
+  background: linear-gradient(135deg, #4C1D95 0%, #1E3A8A 100%);
+  color: white;
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin: 20px 0 8px;
+}
+.habit-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 0.7;
+  margin-bottom: 6px;
+}
+.habit-title { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+.habit-body { font-size: 13px; opacity: 0.9; line-height: 1.65; }
+.habit-commit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255,255,255,0.2);
+}
+.habit-commit input[type="checkbox"] {
+  width: 18px; height: 18px;
+  cursor: pointer;
+  accent-color: #60A5FA;
+  flex-shrink: 0;
+}
+.habit-commit label { font-size: 13px; font-weight: 600; cursor: pointer; line-height: 1.4; }
+
+/* ── GRID ── */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 540px) { .grid2 { grid-template-columns: 1fr; } }
+
+/* ── COMPARISON TABLE ── */
+.comp-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: #E2E8F0;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+.comp-cell {
+  background: white;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.comp-cell.header { background: #F8FAFC; font-weight: 700; font-size: 12px; color: #64748B; }
+
+/* ── CHAR COUNTER ── */
+.char-row { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; }
+.char-count { font-size: 12px; color: #94A3B8; }
+.char-count.low { color: #EF4444; }
+
+/* ── SECTION DIVIDER ── */
+.section-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0;
+  color: #94A3B8;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.section-divider::before, .section-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #E2E8F0;
+}
+
+/* ── UTILITY ── */
+.mt8 { margin-top: 8px; }
+.mt12 { margin-top: 12px; }
+.mb8 { margin-bottom: 8px; }
+strong { font-weight: 700; }
+em { font-style: italic; color: #374151; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div>
+    <div class="topbar-title">📚 AI for Teachers</div>
+    <div class="topbar-sub">Hands-on learning — do the work, build the skill</div>
+  </div>
+  <div class="topbar-progress">
+    <div class="prog-label" id="prog-label">Module 1/5</div>
+    <div class="prog-bar">
+      <div class="prog-fill" id="prog-fill" style="width:0%"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODULE NAV -->
+<nav class="module-nav">
+  <button class="nav-btn active" id="nav0" onclick="goTo(0)"><span class="dot"></span>1. What is AI</button>
+  <button class="nav-btn" id="nav1" onclick="goTo(1)"><span class="dot"></span>2. Prompting</button>
+  <button class="nav-btn" id="nav2" onclick="goTo(2)"><span class="dot"></span>3. Chaining</button>
+  <button class="nav-btn" id="nav3" onclick="goTo(3)"><span class="dot"></span>4. Workflow</button>
+  <button class="nav-btn" id="nav4" onclick="goTo(4)"><span class="dot"></span>5. Quiz</button>
+</nav>
+
+<!-- CONTENT -->
+<div class="content">
+
+
+<!-- ═══════════════════════════════════════════
+  MODULE 1 — WHAT IS AI?
+═══════════════════════════════════════════ -->
+<div class="module-page active" id="mod0">
+  <div class="mod-header">
+    <div class="mod-eyebrow">Module 1 of 5</div>
+    <div class="mod-title">🤖 What is AI?</div>
+    <div class="mod-desc">Understand what AI actually is — and what it isn't — before you use it in your classroom.</div>
+    <div class="mod-divider"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label blue">📌 Core Concept</div>
+    <ul class="blist">
+      <li><strong>AI</strong> = software trained on massive amounts of data to perform tasks that normally need human intelligence</li>
+      <li><strong>Generative AI</strong> creates new content — text, summaries, lesson plans, quiz questions, images, code</li>
+      <li><strong>LLMs</strong> (Large Language Models) like ChatGPT, Gemini, and Claude learned from billions of web pages and books</li>
+      <li>AI <strong>predicts the most useful response</strong> — it doesn't "think" or "understand" the way humans do</li>
+      <li>It <strong>doesn't know you</strong> unless you tell it — every chat starts blank</li>
+    </ul>
+  </div>
+
+  <div class="callout callout-orange">
+    💡 <strong>Best mental model:</strong> AI is like a very capable intern. Fast, willing, knowledgeable — but needs clear instructions, and you must check its work before using it.
+  </div>
+
+  <div class="card">
+    <div class="card-label green">✅ What AI Handles Well</div>
+    <div class="grid2">
+      <div class="callout callout-green" style="margin:0">
+        <strong>Writing & Drafting</strong><br>
+        Lesson plans, rubrics, feedback, emails
+      </div>
+      <div class="callout callout-green" style="margin:0">
+        <strong>Simplifying</strong><br>
+        Rewriting complex content for different levels
+      </div>
+      <div class="callout callout-green" style="margin:0">
+        <strong>Brainstorming</strong><br>
+        Ideas, examples, discussion questions, analogies
+      </div>
+      <div class="callout callout-green" style="margin:0">
+        <strong>Structuring</strong><br>
+        Outlines, tables, step-by-step formats
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label" style="color:#DC2626">⚠️ Watch Out For</div>
+    <ul class="blist">
+      <li><strong>Hallucination</strong> — AI invents facts confidently. Always verify before using in class.</li>
+      <li><strong>Not a real-time search engine</strong> — it doesn't browse the internet unless it says so</li>
+      <li><strong>No professional judgment</strong> — it can't replace your knowledge of your students</li>
+      <li><strong>Privacy risk</strong> — never type student names, IDs, or any confidential data into AI tools</li>
+    </ul>
+  </div>
+
+  <!-- PRACTICE -->
+  <div class="section-divider">✍️ Your Turn</div>
+
+  <div class="try-zone">
+    <div class="try-zone-label">🎯 Reflection Exercise</div>
+    <p style="font-size:13px;color:#64748B;margin-bottom:14px;">Think about your weekly workload. In the box below, write <strong>3 teaching tasks</strong> that take you a lot of time — and that AI might be able to help with. Be specific (e.g. "writing individual feedback for 35 compositions").</p>
+    <div class="field-group">
+      <label class="input-label">My 3 time-consuming tasks where AI could help:</label>
+      <textarea id="ref1" rows="4" placeholder="1. &#10;2. &#10;3. " oninput="countChars('ref1','cc1')"></textarea>
+      <div class="char-row">
+        <div class="input-hint">Be specific — this will guide how you use AI throughout this course.</div>
+        <div class="char-count" id="cc1">0 chars</div>
+      </div>
+    </div>
+    <button class="btn btn-sm btn-outline" onclick="checkRef1()">Check my reflection →</button>
+    <div class="feedback-msg" id="fb-ref1"></div>
+  </div>
+
+  <!-- HABIT -->
+  <div class="habit-card">
+    <div class="habit-eyebrow">⚡ Atomic Habit — Module 1</div>
+    <div class="habit-title">The "One Question" Habit</div>
+    <div class="habit-body">Every morning for the next 5 school days, ask AI one question you'd normally Google — and notice the difference.<br><br>
+    <em>Try it today:</em> Open gemini.google.com or chatgpt.com and ask: <strong>"Explain photosynthesis to a 13-year-old in 3 bullet points."</strong></div>
+    <div class="habit-commit">
+      <input type="checkbox" id="h1" onchange="saveHabit(1)">
+      <label for="h1">I commit to this habit for the next 5 school days</label>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <span></span>
+    <button class="btn btn-primary" onclick="goTo(1)">Next: Prompting →</button>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+  MODULE 2 — EFFECTIVE PROMPTING
+═══════════════════════════════════════════ -->
+<div class="module-page" id="mod1">
+  <div class="mod-header">
+    <div class="mod-eyebrow">Module 2 of 5</div>
+    <div class="mod-title">✍️ Writing Effective Prompts</div>
+    <div class="mod-desc">A prompt is your instruction to AI. Use the 4-part formula and AI's output quality jumps dramatically.</div>
+    <div class="mod-divider"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label blue">📐 The 4-Part Formula</div>
+    <div class="step-list">
+      <div class="step-item">
+        <div class="step-n">1</div>
+        <div class="step-body">
+          <h4>Task — What do you want AI to do?</h4>
+          <p>"Write a lesson plan" / "Create 5 quiz questions" / "Summarise this passage"</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-n">2</div>
+        <div class="step-body">
+          <h4>Context — Who is it for?</h4>
+          <p>"For Sec 2 Express students" / "for students who struggle with reading" / "in a Singapore context"</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-n">3</div>
+        <div class="step-body">
+          <h4>Format — How should it look?</h4>
+          <p>"As a table" / "in bullet points" / "under 200 words" / "with headers"</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-n">4</div>
+        <div class="step-body">
+          <h4>Persona — What role should AI take?</h4>
+          <p>"Act as an experienced English teacher" / "You are a curriculum designer"</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label" style="color:#DC2626">❌ vs ✅ See the Difference</div>
+    <div class="comp-row">
+      <div class="comp-cell header">🚫 Weak Prompt</div>
+      <div class="comp-cell header">✅ Strong Prompt</div>
+      <div class="comp-cell" style="color:#9CA3AF;font-style:italic;">Make a quiz about history.</div>
+      <div class="comp-cell">Act as an experienced Sec 2 History teacher in Singapore. Create 5 multiple-choice questions on the causes of WWII, each with 4 options (A–D) and the correct answer marked. Difficulty: intermediate.</div>
+    </div>
+    <div class="callout callout-blue mt8">
+      The strong prompt has all 4 parts: <strong>Task</strong> (create 5 MCQs), <strong>Context</strong> (Sec 2, Singapore, WWII), <strong>Format</strong> (A–D, correct answer marked), <strong>Persona</strong> (experienced History teacher).
+    </div>
+  </div>
+
+  <!-- PRACTICE: PROMPT BUILDER -->
+  <div class="section-divider">🛠️ Build Your Prompt</div>
+
+  <div class="try-zone">
+    <div class="try-zone-label">🎯 Prompt Builder — Fill in the 4 Parts</div>
+    <p style="font-size:13px;color:#64748B;margin-bottom:16px;">Fill in each field below. Watch your prompt assemble in real time — then copy it and try it in AI.</p>
+
+    <div class="field-group">
+      <label class="input-label">1️⃣ PERSONA — AI should act as…</label>
+      <input type="text" id="pb-persona" placeholder="e.g. an experienced Secondary school Science teacher in Singapore" oninput="buildPrompt()">
+    </div>
+    <div class="field-group">
+      <label class="input-label">2️⃣ TASK — I want AI to…</label>
+      <input type="text" id="pb-task" placeholder="e.g. create 5 multiple-choice questions on Newton's Laws" oninput="buildPrompt()">
+    </div>
+    <div class="field-group">
+      <label class="input-label">3️⃣ CONTEXT — This is for…</label>
+      <input type="text" id="pb-context" placeholder="e.g. Secondary 1 Express students who are visual learners" oninput="buildPrompt()">
+    </div>
+    <div class="field-group">
+      <label class="input-label">4️⃣ FORMAT — Output should be…</label>
+      <input type="text" id="pb-format" placeholder="e.g. a table with 4 options per question, correct answer marked with ✓" oninput="buildPrompt()">
+      <div class="input-hint">Leave any field blank to skip it for now.</div>
+    </div>
+
+    <div class="builder-preview">
+      <div class="p-label">🤖 Your Assembled Prompt (Live Preview)</div>
+      <div id="pb-output" style="color:#94A3B8;font-style:italic;">Fill in the fields above to see your prompt appear here…</div>
+      <button class="copy-btn" onclick="copyBuilderPrompt()">Copy</button>
+    </div>
+
+    <div style="margin-top:12px;">
+      <button class="btn btn-sm btn-outline" onclick="checkPromptBuilder()">Evaluate my prompt →</button>
+    </div>
+    <div class="feedback-msg" id="fb-builder"></div>
+  </div>
+
+  <!-- ITERATING -->
+  <div class="card" style="margin-top:16px;">
+    <div class="card-label orange">🔄 Iterating — Refining Bad Results</div>
+    <ul class="blist">
+      <li><strong>Got a bad result?</strong> Don't start over — type a follow-up in the same chat</li>
+      <li>"Make it shorter" / "Use simpler language" / "Give me a different example"</li>
+      <li>"The tone is too formal — rewrite it more conversationally"</li>
+      <li>Each follow-up is just <strong>another prompt</strong> — the AI remembers the context</li>
+    </ul>
+  </div>
+
+  <!-- HABIT -->
+  <div class="habit-card">
+    <div class="habit-eyebrow">⚡ Atomic Habit — Module 2</div>
+    <div class="habit-title">The "Context Line" Habit</div>
+    <div class="habit-body">Before sending any prompt, add one sentence of context — who it's for, their level, the subject. This single habit doubles AI's output quality.<br><br>
+    <em>Add to every prompt:</em> <strong>"This is for [Subject] [Level] students in Singapore."</strong></div>
+    <div class="habit-commit">
+      <input type="checkbox" id="h2" onchange="saveHabit(2)">
+      <label for="h2">I'll always include a context line in my prompts</label>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-outline" onclick="goTo(0)">← Back</button>
+    <button class="btn btn-primary" onclick="goTo(2)">Next: Chaining →</button>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+  MODULE 3 — PROMPT CHAINING
+═══════════════════════════════════════════ -->
+<div class="module-page" id="mod2">
+  <div class="mod-header">
+    <div class="mod-eyebrow">Module 3 of 5</div>
+    <div class="mod-title">🔗 Prompt Chaining</div>
+    <div class="mod-desc">Break complex tasks into connected prompts. Output of Step 1 feeds into Step 2 — and so on.</div>
+    <div class="mod-divider"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label blue">💡 What & Why</div>
+    <ul class="blist">
+      <li><strong>Prompt chaining</strong> = one big task split into a series of smaller, connected prompts</li>
+      <li>Each prompt <strong>builds on the previous answer</strong> — you stay in the same chat</li>
+      <li><strong>More control</strong> — you can check and adjust at each step before moving on</li>
+      <li><strong>Higher quality</strong> than dumping everything into one long prompt</li>
+      <li><strong>Easier to fix</strong> — spot mistakes early before they affect the whole output</li>
+    </ul>
+    <div class="callout callout-blue mt8">
+      🍳 <strong>Cooking analogy:</strong> You don't dump all ingredients in at once. You prep, you cook, you taste, you season. Chaining = following steps.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label purple">🗺️ 3 Chaining Strategies</div>
+
+    <div style="margin-bottom:16px;">
+      <div style="font-size:11px;font-weight:700;color:#1D4ED8;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Strategy 1 — Sequential</div>
+      <ul class="blist">
+        <li>Step 1 → Step 2 → Step 3 — each output feeds the next</li>
+        <li><strong>Best for:</strong> Building lesson plans, reports, resources from scratch</li>
+      </ul>
+    </div>
+
+    <div style="height:1px;background:#F1F5F9;margin:14px 0;"></div>
+
+    <div style="margin-bottom:16px;">
+      <div style="font-size:11px;font-weight:700;color:#15803D;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Strategy 2 — Iterative Refinement</div>
+      <ul class="blist">
+        <li>Ask AI to <strong>improve its own previous output</strong>: "Make it simpler / shorter / more engaging"</li>
+        <li><strong>Best for:</strong> Polishing student feedback, adapting tone, improving clarity</li>
+      </ul>
+    </div>
+
+    <div style="height:1px;background:#F1F5F9;margin:14px 0;"></div>
+
+    <div>
+      <div style="font-size:11px;font-weight:700;color:#C2410C;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Strategy 3 — Branching</div>
+      <ul class="blist">
+        <li>Use the first output to <strong>decide your next prompt</strong> — different outputs → different follow-ups</li>
+        <li><strong>Best for:</strong> Creating versions for different ability groups, differentiated content</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- PRACTICE: CHAIN BUILDER -->
+  <div class="section-divider">🛠️ Build Your Own Chain</div>
+
+  <div class="try-zone">
+    <div class="try-zone-label">🎯 Chain Builder — Write a 3-Step Chain</div>
+    <p style="font-size:13px;color:#64748B;margin-bottom:16px;">
+      Pick a teaching task (e.g. "Create a reading comprehension activity on climate change for Sec 3"). Now write the 3 prompts you'd use — one per step.
+    </p>
+
+    <div class="field-group">
+      <label class="input-label">Your topic / task:</label>
+      <input type="text" id="cb-topic" placeholder="e.g. Create a reading comprehension activity on climate change for Sec 3" oninput="updateChainPreview()">
+    </div>
+
+    <div class="chain-step">
+      <div class="chain-step-header s1">📌 Step 1 — Generate the structure / outline</div>
+      <div class="chain-step-body">
+        <textarea id="cb-s1" rows="3" placeholder="Write your Step 1 prompt here. Tip: start broad — ask for an outline or structure first." oninput="countChars('cb-s1','cc-s1');updateChainPreview()"></textarea>
+        <div class="char-row"><div class="input-hint">Prompt 1: Get the skeleton.</div><div class="char-count" id="cc-s1">0</div></div>
+      </div>
+    </div>
+    <div class="chain-arrow">↓</div>
+
+    <div class="chain-step">
+      <div class="chain-step-header s2">🔍 Step 2 — Expand or deepen one section</div>
+      <div class="chain-step-body">
+        <textarea id="cb-s2" rows="3" placeholder="Write your Step 2 prompt here. Tip: reference what AI just gave you — 'Using the outline above, expand...'" oninput="countChars('cb-s2','cc-s2');updateChainPreview()"></textarea>
+        <div class="char-row"><div class="input-hint">Prompt 2: Add the meat.</div><div class="char-count" id="cc-s2">0</div></div>
+      </div>
+    </div>
+    <div class="chain-arrow">↓</div>
+
+    <div class="chain-step">
+      <div class="chain-step-header s3">🔄 Step 3 — Refine, add, or adapt</div>
+      <div class="chain-step-body">
+        <textarea id="cb-s3" rows="3" placeholder="Write your Step 3 prompt here. Tip: improve what you have — 'Now make it suitable for lower ability students' or 'Add an assessment rubric.'" oninput="countChars('cb-s3','cc-s3');updateChainPreview()"></textarea>
+        <div class="char-row"><div class="input-hint">Prompt 3: Polish and adapt.</div><div class="char-count" id="cc-s3">0</div></div>
+      </div>
+    </div>
+
+    <button class="btn btn-sm btn-outline mt12" onclick="checkChain()">Evaluate my chain →</button>
+    <div class="feedback-msg" id="fb-chain"></div>
+  </div>
+
+  <!-- HABIT -->
+  <div class="habit-card">
+    <div class="habit-eyebrow">⚡ Atomic Habit — Module 3</div>
+    <div class="habit-title">The "3-Step" Habit</div>
+    <div class="habit-body">For any task that takes you more than 5 minutes to do manually — split it into exactly 3 prompts: Outline → Expand → Refine.<br><br>
+    Write your task name on a sticky note. Stick it next to your screen. Before you start — write 3 prompts for it.</div>
+    <div class="habit-commit">
+      <input type="checkbox" id="h3" onchange="saveHabit(3)">
+      <label for="h3">I'll use the 3-step chain on my next complex task</label>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-outline" onclick="goTo(1)">← Back</button>
+    <button class="btn btn-primary" onclick="goTo(3)">Next: Workflow →</button>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+  MODULE 4 — REAL WORKFLOW
+═══════════════════════════════════════════ -->
+<div class="module-page" id="mod3">
+  <div class="mod-header">
+    <div class="mod-eyebrow">Module 4 of 5</div>
+    <div class="mod-title">🛠️ Real Workflow: Lesson in 4 Prompts</div>
+    <div class="mod-desc">A complete, working example — copy the prompts, try them in AI, then adapt them to your own subject.</div>
+    <div class="mod-divider"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label blue">📋 Scenario</div>
+    <ul class="blist">
+      <li><strong>Subject:</strong> Geography</li>
+      <li><strong>Topic:</strong> Climate Change &amp; Its Effects</li>
+      <li><strong>Level:</strong> Secondary 2 Express</li>
+      <li><strong>Goal:</strong> Full lesson outline → teacher script → discussion questions → assessment rubric</li>
+    </ul>
+    <div class="callout callout-blue mt8">
+      👇 Click each step to expand the prompt. <strong>Try each one in AI before moving on.</strong>
+    </div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="wf-step">
+    <div class="wf-head c1" onclick="toggleWf(this)">
+      <span>📌 Step 1 — Generate the Lesson Outline</span>
+      <span class="wf-arrow">▼</span>
+    </div>
+    <div class="wf-body">
+      <p style="font-size:13px;color:#64748B;margin-bottom:10px;">Start broad. Get the structure right before filling in details.</p>
+      <div class="prompt-display">
+        <div class="p-label">📋 Copy this prompt exactly</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Act as an experienced Secondary school Geography teacher in Singapore.<br><br>
+        Create a lesson outline for a 60-minute lesson on "Climate Change and Its Effects" for Secondary 2 Express students.<br><br>
+        Include:<br>
+        - 3 clear learning objectives<br>
+        - 4 lesson phases: Hook, Teach, Practice, Closure<br>
+        - A suggested activity for each phase<br>
+        - Materials needed<br><br>
+        Format: clear headings, bullet points.
+      </div>
+      <div class="callout callout-green mt8">
+        ✅ <strong>After running this, check:</strong> Are the objectives achievable in 60 mins? Is the pacing realistic for your class?
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="wf-step">
+    <div class="wf-head c2" onclick="toggleWf(this)">
+      <span>🔍 Step 2 — Expand the Teaching Section</span>
+      <span class="wf-arrow">▼</span>
+    </div>
+    <div class="wf-body">
+      <p style="font-size:13px;color:#64748B;margin-bottom:10px;">Stay in the same chat. Reference what AI just gave you.</p>
+      <div class="prompt-display">
+        <div class="p-label">📋 Copy this prompt exactly</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Using the lesson outline above, expand the "Teach" phase into a detailed teacher script.<br><br>
+        Include:<br>
+        - Key teaching points (3–4 max)<br>
+        - A simple analogy to explain climate feedback loops to 13-year-olds<br>
+        - One real Singapore example (e.g. flooding, urban heat island, haze)<br>
+        - A visual suggestion (describe a diagram or infographic)<br><br>
+        Keep it under 300 words. Use clear, direct language.
+      </div>
+      <div class="callout callout-green mt8">
+        ✅ <strong>After running this, check:</strong> Is the Singapore example accurate? Would your students relate to it?
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="wf-step">
+    <div class="wf-head c3" onclick="toggleWf(this)">
+      <span>💬 Step 3 — Generate Discussion Questions</span>
+      <span class="wf-arrow">▼</span>
+    </div>
+    <div class="wf-body">
+      <p style="font-size:13px;color:#64748B;margin-bottom:10px;">Questions that spark thinking — not just recall.</p>
+      <div class="prompt-display">
+        <div class="p-label">📋 Copy this prompt exactly</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Based on the lesson content above, write 5 discussion questions for Sec 2 students.<br><br>
+        Structure:<br>
+        - 2 recall questions (What / Who / Where)<br>
+        - 2 analysis questions (Why / How)<br>
+        - 1 opinion question starting with "What do YOU think…"<br><br>
+        Each question should connect to students' daily lives in Singapore.
+      </div>
+      <div class="callout callout-green mt8">
+        ✅ <strong>After running this, check:</strong> Will these actually spark discussion, or can they be answered in one word?
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="wf-step">
+    <div class="wf-head c4" onclick="toggleWf(this)">
+      <span>📊 Step 4 — Build an Assessment Rubric</span>
+      <span class="wf-arrow">▼</span>
+    </div>
+    <div class="wf-body">
+      <p style="font-size:13px;color:#64748B;margin-bottom:10px;">Turn the lesson into something assessable.</p>
+      <div class="prompt-display">
+        <div class="p-label">📋 Copy this prompt exactly</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+        Create a simple assessment rubric for the class discussion in this lesson.<br><br>
+        Requirements:<br>
+        - 3 criteria: Content Knowledge, Critical Thinking, Communication<br>
+        - 3 performance levels: Beginning / Developing / Proficient<br>
+        - Student-friendly language (a student can self-assess using this)<br>
+        - Format: table<br><br>
+        This is for Secondary 2 Geography students in Singapore.
+      </div>
+      <div class="callout callout-green mt8">
+        ✅ <strong>After running this, check:</strong> Can a student actually use this to understand what "Proficient" looks like?
+      </div>
+    </div>
+  </div>
+
+  <!-- YOUR TURN -->
+  <div class="section-divider">✍️ Adapt It to Your Subject</div>
+
+  <div class="try-zone">
+    <div class="try-zone-label">🎯 Now Make It Yours</div>
+    <p style="font-size:13px;color:#64748B;margin-bottom:14px;">Take the Step 1 prompt above and rewrite it for <strong>your own subject, topic, and class level</strong>. Type your adapted version below.</p>
+    <div class="field-group">
+      <label class="input-label">My adapted Step 1 prompt (my subject &amp; level):</label>
+      <textarea id="adapt-prompt" rows="7" placeholder="Act as an experienced [YOUR SUBJECT] teacher in Singapore.&#10;&#10;Create a lesson outline for a 60-minute lesson on '[YOUR TOPIC]' for [YOUR LEVEL] students.&#10;&#10;Include:&#10;- 3 learning objectives&#10;- 4 phases: Hook, Teach, Practice, Closure&#10;- ..." oninput="countChars('adapt-prompt','cc-adapt')"></textarea>
+      <div class="char-row">
+        <div class="input-hint">Replace the bracketed parts. Then try it in AI and see what you get.</div>
+        <div class="char-count" id="cc-adapt">0 chars</div>
+      </div>
+    </div>
+    <button class="btn btn-sm btn-outline" onclick="checkAdapt()">Evaluate my adaptation →</button>
+    <div class="feedback-msg" id="fb-adapt"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label green">⏱️ Time Saved</div>
+    <div class="comp-row">
+      <div class="comp-cell header">Without AI</div>
+      <div class="comp-cell header">With AI (4-prompt chain)</div>
+      <div class="comp-cell" style="color:#DC2626">2–3 hours to build all 4 components from scratch</div>
+      <div class="comp-cell" style="color:#15803D">15–25 minutes — with better starting quality + your professional polish</div>
+    </div>
+    <p style="font-size:12px;color:#64748B;margin-top:10px;">⚠️ Always review and adapt. AI gives you a strong first draft — not a final product.</p>
+  </div>
+
+  <!-- HABIT -->
+  <div class="habit-card">
+    <div class="habit-eyebrow">⚡ Atomic Habit — Module 4</div>
+    <div class="habit-title">The "Sunday Starter" Habit</div>
+    <div class="habit-body">Every Sunday, spend 10 minutes using this 4-prompt chain on your hardest lesson of the upcoming week. Edit on Monday. Use by Tuesday.<br><br>
+    <em>Small consistent reps beat occasional big efforts.</em></div>
+    <div class="habit-commit">
+      <input type="checkbox" id="h4" onchange="saveHabit(4)">
+      <label for="h4">I'll try the Sunday Starter this weekend</label>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-outline" onclick="goTo(2)">← Back</button>
+    <button class="btn btn-green" onclick="goTo(4)">Take the Quiz →</button>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+  MODULE 5 — QUIZ
+═══════════════════════════════════════════ -->
+<div class="module-page" id="mod4">
+  <div class="mod-header">
+    <div class="mod-eyebrow">Module 5 of 5</div>
+    <div class="mod-title">🧪 Knowledge Check</div>
+    <div class="mod-desc">8 multiple-choice questions + 2 written responses. Answer all questions, then submit.</div>
+    <div class="mod-divider"></div>
+  </div>
+
+  <div class="quiz-container" id="quiz-container">
+    <!-- Questions rendered by JS -->
+  </div>
+
+  <div class="score-card" id="score-card">
+    <div class="score-big" id="score-num">—</div>
+    <div class="score-out">out of 8 multiple-choice correct</div>
+    <div class="score-msg" id="score-msg"></div>
+    <div class="score-sub" id="score-sub"></div>
+    <div class="score-actions">
+      <button class="btn btn-white" onclick="retakeQuiz()">🔁 Retake Quiz</button>
+      <button class="btn" onclick="goTo(0)">📖 Review Modules</button>
+    </div>
+  </div>
+
+  <!-- HABIT -->
+  <div class="habit-card" style="margin-top:20px;">
+    <div class="habit-eyebrow">⚡ Atomic Habit — Your AI Journey</div>
+    <div class="habit-title">The "2-Minute Daily" Habit</div>
+    <div class="habit-body">Every school day, spend 2 minutes using AI for one tiny task. A question. A sentence to simplify. An idea. Not a full lesson — just one small thing.<br><br>
+    "You don't rise to the level of your goals. You fall to the level of your systems." — James Clear</div>
+    <div class="habit-commit">
+      <input type="checkbox" id="h5" onchange="saveHabit(5)">
+      <label for="h5">I commit to 2 minutes of AI practice every school day</label>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-outline" onclick="goTo(3)">← Back</button>
+    <button class="btn btn-green" id="submit-btn" onclick="submitQuiz()">Submit Quiz ✓</button>
+  </div>
+</div>
+
+</div><!-- /content -->
+</div><!-- /app -->
+
+<script>
+// ═══════════════════════════════
+// NAVIGATION & PROGRESS
+// ═══════════════════════════════
+let currentMod = 0;
+const total = 5;
+const visited = new Set([0]);
+
+function goTo(idx) {
+  document.querySelectorAll('.module-page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('mod' + idx).classList.add('active');
+  document.getElementById('nav' + idx).classList.add('active');
+  currentMod = idx;
+  if (idx > 0) visited.add(idx);
+  updateProgress();
+  document.querySelectorAll('.nav-btn').forEach((b, i) => {
+    if (visited.has(i) && i !== idx) b.classList.add('done');
+    else b.classList.remove('done');
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateProgress() {
+  const pct = Math.round((visited.size / total) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = 'Module ' + (currentMod + 1) + '/' + total;
+}
+
+// ═══════════════════════════════
+// CHAR COUNTER
+// ═══════════════════════════════
+function countChars(id, counterId) {
+  const len = document.getElementById(id).value.length;
+  const el = document.getElementById(counterId);
+  el.textContent = len + ' chars';
+  el.className = 'char-count' + (len < 20 && len > 0 ? ' low' : '');
+}
+
+// ═══════════════════════════════
+// COPY BUTTONS
+// ═══════════════════════════════
+function copyPrompt(btn) {
+  const box = btn.parentElement;
+  const clone = box.cloneNode(true);
+  clone.querySelectorAll('.p-label, .copy-btn').forEach(e => e.remove());
+  const text = clone.innerText.trim();
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 2000);
+  });
+}
+
+function copyBuilderPrompt() {
+  const text = document.getElementById('pb-output').innerText;
+  if (!text || text.includes('Fill in')) return;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.builder-preview .copy-btn');
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 2000);
+  });
+}
+
+// ═══════════════════════════════
+// MODULE 1 — REFLECTION CHECK
+// ═══════════════════════════════
+function checkRef1() {
+  const val = document.getElementById('ref1').value.trim();
+  const fb = document.getElementById('fb-ref1');
+  if (val.length < 20) {
+    fb.textContent = '💬 Add a bit more detail — try to name specific tasks (e.g. "writing 35 sets of feedback comments").';
+    fb.className = 'feedback-msg show warn';
+    return;
+  }
+  fb.textContent = '✅ Great start! Keep these tasks in mind as you go through the modules — they\'ll guide how you apply AI in your real work.';
+  fb.className = 'feedback-msg show ok';
+}
+
+// ═══════════════════════════════
+// MODULE 2 — PROMPT BUILDER
+// ═══════════════════════════════
+function buildPrompt() {
+  const persona = document.getElementById('pb-persona').value.trim();
+  const task = document.getElementById('pb-task').value.trim();
+  const context = document.getElementById('pb-context').value.trim();
+  const format = document.getElementById('pb-format').value.trim();
+  const out = document.getElementById('pb-output');
+  if (!persona && !task && !context && !format) {
+    out.innerHTML = '<span style="color:#475569;font-style:italic;">Fill in the fields above to see your prompt appear here…</span>';
+    return;
+  }
+  let parts = [];
+  if (persona) parts.push('Act as ' + persona + '.');
+  if (task) parts.push('\n' + task.charAt(0).toUpperCase() + task.slice(1) + '.');
+  if (context) parts.push('\nThis is for ' + context + '.');
+  if (format) parts.push('\nFormat: ' + format + '.');
+  out.innerHTML = parts.join('').trim();
+}
+
+function checkPromptBuilder() {
+  const persona = document.getElementById('pb-persona').value.trim();
+  const task = document.getElementById('pb-task').value.trim();
+  const context = document.getElementById('pb-context').value.trim();
+  const format = document.getElementById('pb-format').value.trim();
+  const fb = document.getElementById('fb-builder');
+  const filled = [persona, task, context, format].filter(v => v.length > 0).length;
+
+  if (filled < 2) {
+    fb.textContent = '💬 Fill in at least the Task and Context fields — those two alone make a big difference.';
+    fb.className = 'feedback-msg show warn';
+  } else if (filled === 4) {
+    fb.textContent = '✅ Excellent! All 4 parts filled — your prompt is specific and complete. Copy it and try it in AI now!';
+    fb.className = 'feedback-msg show ok';
+  } else {
+    fb.textContent = '👍 Good start! You\'ve filled in ' + filled + '/4 parts. Adding ' + (filled < 3 ? 'Format and Persona' : 'Persona') + ' will sharpen it further.';
+    fb.className = 'feedback-msg show warn';
+  }
+}
+
+// ═══════════════════════════════
+// MODULE 3 — CHAIN BUILDER
+// ═══════════════════════════════
+function updateChainPreview() { /* live updates handled inline */ }
+
+function checkChain() {
+  const s1 = document.getElementById('cb-s1').value.trim();
+  const s2 = document.getElementById('cb-s2').value.trim();
+  const s3 = document.getElementById('cb-s3').value.trim();
+  const fb = document.getElementById('fb-chain');
+  const filled = [s1, s2, s3].filter(v => v.length > 10).length;
+
+  if (filled === 0) {
+    fb.textContent = '💬 Write your 3 prompts first — even rough drafts are fine!';
+    fb.className = 'feedback-msg show warn';
+    return;
+  }
+  if (filled < 3) {
+    fb.textContent = '👍 Keep going — fill in all 3 steps. Remember: Step 2 and 3 should reference what AI gave you in the previous step.';
+    fb.className = 'feedback-msg show warn';
+    return;
+  }
+  const hasRef = s2.toLowerCase().includes('above') || s2.toLowerCase().includes('previous') || s2.toLowerCase().includes('using');
+  if (!hasRef) {
+    fb.textContent = '⚠️ Almost there! Your Step 2 prompt should reference the output from Step 1 — add a phrase like "Using the outline above…" to link them.';
+    fb.className = 'feedback-msg show warn';
+    return;
+  }
+  fb.textContent = '✅ Solid chain! You\'ve written 3 connected prompts. Try running them in AI now — Step 1 first, then use the output to run Step 2 in the same chat.';
+  fb.className = 'feedback-msg show ok';
+}
+
+// ═══════════════════════════════
+// MODULE 4 — ADAPT CHECK
+// ═══════════════════════════════
+function checkAdapt() {
+  const val = document.getElementById('adapt-prompt').value.trim();
+  const fb = document.getElementById('fb-adapt');
+  if (val.length < 50) {
+    fb.textContent = '💬 Flesh out your prompt a bit more — replace the bracketed placeholders with your actual subject, topic, and level.';
+    fb.className = 'feedback-msg show warn';
+    return;
+  }
+  const hasSubject = !val.includes('[YOUR SUBJECT]');
+  const hasTopic = !val.includes('[YOUR TOPIC]');
+  const hasLevel = !val.includes('[YOUR LEVEL]');
+  if (!hasSubject || !hasTopic || !hasLevel) {
+    fb.textContent = '⚠️ Replace the placeholder text in brackets with your actual details. AI works much better with specifics.';
+    fb.className = 'feedback-msg show warn';
+    return;
+  }
+  fb.textContent = '✅ Great adaptation! Copy this and run it in AI. Then come back and try Step 2.';
+  fb.className = 'feedback-msg show ok';
+}
+
+// ═══════════════════════════════
+// WORKFLOW TOGGLE
+// ═══════════════════════════════
+function toggleWf(header) {
+  const body = header.nextElementSibling;
+  const arrow = header.querySelector('.wf-arrow');
+  const open = body.classList.contains('open');
+  body.classList.toggle('open', !open);
+  arrow.textContent = open ? '▼' : '▲';
+}
+
+// ═══════════════════════════════
+// HABITS
+// ═══════════════════════════════
+function saveHabit(n) {
+  try { localStorage.setItem('habit_' + n, '1'); } catch(e) {}
+}
+function loadHabits() {
+  for (let i = 1; i <= 5; i++) {
+    try {
+      const cb = document.getElementById('h' + i);
+      if (cb && localStorage.getItem('habit_' + i)) cb.checked = true;
+    } catch(e) {}
+  }
+}
+
+// ═══════════════════════════════
+// QUIZ DATA
+// ═══════════════════════════════
+const QUESTIONS = [
+  {
+    type: 'mcq',
+    q: 'What does "Generative AI" primarily do?',
+    opts: [
+      'Searches the internet and retrieves existing web pages',
+      'Creates new content like text, lesson plans, and summaries based on training data',
+      'Stores and organises your files on the cloud',
+      'Controls smart devices in your classroom'
+    ],
+    correct: 1,
+    explanation: 'Generative AI creates new content — text, images, code, summaries — based on patterns it learned from training data. It generates, not just retrieves.'
+  },
+  {
+    type: 'mcq',
+    q: 'Which is the BEST example of a well-written prompt?',
+    opts: [
+      'Make a quiz about history.',
+      'Create a science activity for students.',
+      'Act as a Sec 2 History teacher in Singapore. Create 5 MCQs on the causes of WWII with 4 options each and the correct answer marked.',
+      'You are a teacher. Help me.'
+    ],
+    correct: 2,
+    explanation: 'Option C has all 4 parts: Persona (Sec 2 History teacher in Singapore), Task (5 MCQs on WWII causes), Format (4 options, correct answer marked), and implied Context. The others are too vague.'
+  },
+  {
+    type: 'mcq',
+    q: 'AI "hallucination" means:',
+    opts: [
+      'AI generates creative, imaginative artwork',
+      'AI goes offline to process complex queries',
+      'AI confidently produces false or made-up information',
+      'AI randomly changes its response each time you ask'
+    ],
+    correct: 2,
+    explanation: 'Hallucination means AI produces factually incorrect information — confidently and convincingly. This is why you must always verify AI\'s facts before using them in class.'
+  },
+  {
+    type: 'mcq',
+    q: 'What is the correct order of the 4-part prompt formula?',
+    opts: [
+      'Persona → Task → Format → Context',
+      'Task → Context → Format → Persona (any order works)',
+      'Context → Format → Persona → Task',
+      'Task → Persona → Context → Format'
+    ],
+    correct: 1,
+    explanation: 'The 4 parts are Task, Context, Format, and Persona — and any order works! What matters is that all 4 are present and specific. The order is flexible.'
+  },
+  {
+    type: 'mcq',
+    q: 'In prompt chaining, what does "iterative refinement" mean?',
+    opts: [
+      'Breaking a task into many separate chats',
+      'Asking AI to improve or rework its own previous output',
+      'Running the same prompt repeatedly until you get a good result',
+      'Using AI to search the internet multiple times'
+    ],
+    correct: 1,
+    explanation: 'Iterative refinement means asking AI to improve its own previous output: "Make it shorter", "Use simpler language", "Make the tone more conversational." You stay in the same chat.'
+  },
+  {
+    type: 'mcq',
+    q: 'True or false: You should type your students\' full names and NRIC numbers into AI tools to personalise responses.',
+    opts: [
+      'True — AI needs this to produce useful, personalised content',
+      'False — never enter confidential student data into AI tools'
+    ],
+    correct: 1,
+    explanation: 'False. AI tools are not private storage. Never enter student names, IDs, or any sensitive data. Instead, use general descriptions like "a student who struggles with reading comprehension."'
+  },
+  {
+    type: 'mcq',
+    q: 'In the 4-prompt lesson workflow, why do you start with the outline (Step 1) before expanding content (Step 2)?',
+    opts: [
+      'Because AI works faster with shorter prompts first',
+      'To give you a structure to check and correct before building on it',
+      'Because AI cannot write detailed content without an outline',
+      'To meet the 60-minute format requirement'
+    ],
+    correct: 1,
+    explanation: 'You start with the structure because it\'s faster and cheaper to fix a bad outline than a bad full lesson plan. Check the skeleton first — then build the rest on a solid foundation.'
+  },
+  {
+    type: 'mcq',
+    q: 'AI gives you a lesson plan that\'s too complex for your class. What\'s the best next step?',
+    opts: [
+      'Discard it and write the lesson plan yourself from scratch',
+      'Start a brand new chat and try again with the same prompt',
+      'Type a follow-up in the same chat: "Simplify this for lower ability students"',
+      'Accept the lesson plan and adapt it entirely yourself without AI'
+    ],
+    correct: 2,
+    explanation: 'Stay in the same chat and add a follow-up prompt — AI remembers the context. "Simplify this for lower ability students" or "Reduce the complexity by 30%" will refine the output without starting over.'
+  }
+];
+
+const SHORT_QS = [
+  {
+    id: 'sq1',
+    q: 'Write a 2–3 sentence explanation of prompt chaining in your own words — as if you\'re explaining it to a colleague who has never used AI.',
+    modelAnswer: 'Prompt chaining is when you break a big task into a series of smaller, connected prompts instead of asking AI everything at once. Each prompt builds on the previous answer — the output from Step 1 becomes the starting point for Step 2, and so on. This gives you more control, lets you check the quality at each step, and usually produces much better results than one long prompt.'
+  },
+  {
+    id: 'sq2',
+    q: 'Name ONE thing you will try using AI for in your teaching this week — and write the first prompt you would use.',
+    modelAnswer: 'Example: "I will use AI to generate feedback comments for my Sec 3 class\'s essay. My first prompt: Act as an experienced English teacher in Singapore. Write 5 constructive feedback comments for Secondary 3 students\' narrative writing essays. Each comment should acknowledge a strength, identify one specific area to improve, and suggest a concrete action. Keep each comment under 60 words."'
+  }
+];
+
+// ═══════════════════════════════
+// QUIZ RENDERING
+// ═══════════════════════════════
+let quizState = {}; // { qIndex: chosenIndex or 'answered' }
+
+function renderQuiz() {
+  const container = document.getElementById('quiz-container');
+  let html = '';
+
+  QUESTIONS.forEach((q, i) => {
+    html += `
+    <div class="q-block" id="qb${i}">
+      <div class="q-meta">Question ${i+1} of ${QUESTIONS.length + SHORT_QS.length}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="q-options">`;
+    q.opts.forEach((opt, j) => {
+      html += `<button class="q-opt" id="qo${i}_${j}" onclick="pickOpt(${i}, ${j})">${opt}</button>`;
+    });
+    html += `</div>
+      <div class="q-feedback" id="qf${i}"></div>
+    </div>`;
+  });
+
+  // Short answer
+  SHORT_QS.forEach((sq, i) => {
+    const n = QUESTIONS.length + i + 1;
+    html += `
+    <div class="q-block q-short" id="sqb${i}">
+      <div class="q-meta">Question ${n} of ${QUESTIONS.length + SHORT_QS.length} — Written Response</div>
+      <div class="q-text">${sq.q}</div>
+      <textarea id="${sq.id}" rows="4" placeholder="Write your answer here…" oninput="countChars('${sq.id}','scc${i}')"></textarea>
+      <div class="char-row">
+        <div class="input-hint">Write at least 2 sentences in your own words.</div>
+        <div class="char-count" id="scc${i}">0 chars</div>
+      </div>
+      <button class="reveal-btn mt8" onclick="revealModel(${i})">See model answer →</button>
+      <div class="model-answer" id="ma${i}">
+        <strong>Model Answer:</strong><br>${sq.modelAnswer}
+      </div>
+    </div>`;
+  });
+
+  container.innerHTML = html;
+}
+
+function pickOpt(qIdx, optIdx) {
+  if (quizState['q' + qIdx] !== undefined) return; // already answered
+
+  const q = QUESTIONS[qIdx];
+  const isCorrect = optIdx === q.correct;
+  quizState['q' + qIdx] = optIdx;
+
+  // Disable all options
+  q.opts.forEach((_, j) => {
+    const btn = document.getElementById('qo' + qIdx + '_' + j);
+    btn.disabled = true;
+    if (j === q.correct) btn.classList.add('correct');
+  });
+
+  // Mark chosen
+  const chosen = document.getElementById('qo' + qIdx + '_' + optIdx);
+  if (!isCorrect) chosen.classList.add('wrong');
+
+  // Show feedback
+  const fb = document.getElementById('qf' + qIdx);
+  fb.textContent = (isCorrect ? '✅ ' : '❌ ') + q.explanation;
+  fb.className = 'q-feedback show ' + (isCorrect ? 'ok' : 'bad');
+}
+
+function revealModel(i) {
+  document.getElementById('ma' + i).classList.add('show');
+}
+
+function submitQuiz() {
+  const answered = Object.keys(quizState).length;
+  if (answered < QUESTIONS.length) {
+    const remaining = QUESTIONS.length - answered;
+    alert(`Please answer all multiple-choice questions first. ${remaining} question${remaining > 1 ? 's' : ''} still unanswered.`);
+    // Scroll to first unanswered
+    for (let i = 0; i < QUESTIONS.length; i++) {
+      if (quizState['q' + i] === undefined) {
+        document.getElementById('qb' + i).scrollIntoView({ behavior: 'smooth', block: 'center' });
+        break;
+      }
+    }
+    return;
+  }
+
+  // Check short answers have something
+  let shortOk = true;
+  SHORT_QS.forEach((sq, i) => {
+    if (document.getElementById(sq.id).value.trim().length < 20) shortOk = false;
+  });
+  if (!shortOk) {
+    alert('Please write a response to the written questions before submitting.');
+    return;
+  }
+
+  let score = 0;
+  QUESTIONS.forEach((q, i) => {
+    if (quizState['q' + i] === q.correct) score++;
+  });
+
+  // Reveal all model answers
+  SHORT_QS.forEach((_, i) => revealModel(i));
+
+  const card = document.getElementById('score-card');
+  document.getElementById('score-num').textContent = score + '/8';
+  const pct = (score / QUESTIONS.length) * 100;
+  let msg, sub;
+  if (pct === 100) {
+    msg = '🏆 Perfect! You\'re ready to use AI confidently.';
+    sub = 'You\'ve mastered the fundamentals. Start with the Sunday Starter habit this weekend.';
+  } else if (pct >= 75) {
+    msg = '🎉 Strong result — solid understanding.';
+    sub = 'Review the questions you missed, then try the 4-prompt workflow with your next lesson.';
+  } else if (pct >= 50) {
+    msg = '📖 Good foundation — review and keep practising.';
+    sub = 'Revisit Modules 2 and 3. The chain builder exercise will help the concepts click.';
+  } else {
+    msg = '💪 Keep going — everyone starts somewhere.';
+    sub = 'Go back through the modules. The hands-on exercises are where the learning happens.';
+  }
+  document.getElementById('score-msg').textContent = msg;
+  document.getElementById('score-sub').textContent = sub;
+  card.classList.add('show');
+  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+  visited.add(4);
+  updateProgress();
+}
+
+function retakeQuiz() {
+  quizState = {};
+  document.getElementById('score-card').classList.remove('show');
+  renderQuiz();
+  window.scrollTo({ top: document.getElementById('mod4').offsetTop - 120, behavior: 'smooth' });
+}
+
+// ═══════════════════════════════
+// INIT
+// ═══════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  renderQuiz();
+  loadHabits();
+  updateProgress();
+});
+</script>
+</body>
+</html>
